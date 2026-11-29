@@ -94,19 +94,11 @@
   }
 
   .addon-card {
-    @apply flex items-center justify-between gap-[1.6rem] rounded-[.8rem] border border-grey-500/40 p-[1.6rem];
-  }
-
-  .addon-card-active {
-    @apply border-purple-600 bg-blue-50;
+    @apply flex items-center justify-between gap-[1.6rem] rounded-[.8rem] border border-grey-500/40 p-[1.6rem] group-has-checked:addon-card-active cursor-pointer;
   }
 
   .checkbox {
-    @apply flex size-[2rem] shrink-0 items-center justify-center rounded-[.4rem] border border-grey-500/60;
-  }
-
-  .checkbox-active {
-    @apply border-purple-600 bg-purple-600;
+    @apply flex size-[2rem] shrink-0 items-center justify-center rounded-[.4rem] border border-grey-500/60 group-has-checked:checkbox-active;
   }
 
   .summary-box {
@@ -120,4 +112,12 @@
 
 @utility plan-card-active {
   @apply border-purple-600 bg-blue-50;
+}
+
+@utility addon-card-active {
+  @apply border-purple-600 bg-blue-50;
+}
+
+@utility checkbox-active {
+  @apply border-purple-600 bg-purple-600;
 }

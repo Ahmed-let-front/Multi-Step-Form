@@ -14,7 +14,6 @@ const SummaryStep = ({
   onChangeActiveStep,
   activeStep,
   personalPayload,
-  onChangePersonalPayLoad,
 }: FormStepProps) => {
   const handleSubmit = (e: SyntheticEvent) => {
     e.preventDefault();

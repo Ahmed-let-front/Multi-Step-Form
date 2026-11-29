@@ -1,29 +1,34 @@
 import iconCheckmark from '/src/assets/images/icon-checkmark.svg';
 
-import { type FormStepProps } from '../types';
+import type {
+  AddOnId,
+  AddOnItem,
+  AddOnSelection,
+  FormStepProps,
+} from '../types';
 import type { SyntheticEvent } from 'react';
 import Footer from './FooterBtns';
 
 const addons = [
   {
+    id: 'online-service',
     name: 'Online service',
     desc: 'Access to multiplayer games',
-    price: '+$1/mo',
-    checked: true,
+    price: 1,
   },
   {
+    id: 'larger-storage',
     name: 'Larger storage',
     desc: 'Extra 1TB of cloud save',
-    price: '+$2/mo',
-    checked: true,
+    price: 2,
   },
   {
+    id: 'customizable-profile',
     name: 'Customizable profile',
     desc: 'Custom theme on your profile',
-    price: '+$2/mo',
-    checked: false,
+    price: 2,
   },
-];
+] as const;
 
 const AddOnsStep = ({
   onChangeActiveStep,
@@ -31,9 +36,26 @@ const AddOnsStep = ({
   personalPayload,
   onChangePersonalPayLoad,
 }: FormStepProps) => {
+  const isMonthly = personalPayload.planSelected.billingCycle === 'Monthly';
   const handleSubmit = (e: SyntheticEvent) => {
     e.preventDefault();
     onChangeActiveStep(activeStep + 1);
+  };
+  const handleChangeAddOns = (addOnId: AddOnId) => {
+    const currentItem = personalPayload.addOns[addOnId];
+    if (!currentItem) return;
+    const newSelectedAdd: AddOnItem = {
+      ...currentItem,
+      isChecked: !currentItem.isChecked,
+    };
+    const addOns: AddOnSelection = {
+      ...personalPayload.addOns,
+      [addOnId]: newSelectedAdd,
+    };
+    onChangePersonalPayLoad({
+      ...personalPayload,
+      addOns,
+    });
   };
   return (
     <form className="flex flex-1 flex-col" onSubmit={handleSubmit}>
@@ -45,38 +67,46 @@ const AddOnsStep = ({
           </p>
 
           <div className="mt-[3.2rem] flex flex-col gap-[1.2rem]">
-            {addons.map(addon => (
-              <div
-                key={addon.name}
-                className={`addon-card ${addon.checked ? 'addon-card-active' : ''}`}
-              >
-                <div className="flex items-center gap-[1.6rem]">
-                  <span
-                    className={`checkbox ${addon.checked ? 'checkbox-active' : ''}`}
-                  >
-                    {addon.checked && (
-                      <img
-                        src={iconCheckmark}
-                        alt=""
-                        aria-hidden="true"
-                        className="size-[1.2rem]"
-                      />
-                    )}
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-[1.4rem] font-medium text-blue-950 lg:text-[1.6rem]">
-                      {addon.name}
+            {addons.map(addon => {
+              return (
+                <div key={addon.id} className="group">
+                  <input
+                    type="checkbox"
+                    name="addons"
+                    id={addon.id}
+                    value={addon.id}
+                    checked={personalPayload.addOns[addon.id].isChecked}
+                    onChange={() => handleChangeAddOns(addon.id)}
+                    className="sr-only"
+                  />
+                  <label className="addon-card " htmlFor={addon.id}>
+                    <div className="flex items-center gap-[1.6rem]">
+                      <span className="checkbox">
+                        <img
+                          src={iconCheckmark}
+                          alt=""
+                          aria-hidden="true"
+                          className="size-[1.2rem]"
+                        />
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-[1.4rem] font-medium text-blue-950 lg:text-[1.6rem]">
+                          {addon.name}
+                        </span>
+                        <p className="text-[1.2rem] text-grey-500 lg:text-[1.4rem]">
+                          {addon.desc}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[1.2rem] text-purple-600 lg:text-[1.4rem]">
+                      {isMonthly
+                        ? `$${addon.price}/m`
+                        : `$${addon.price * 10}/yr`}
                     </span>
-                    <span className="text-[1.2rem] text-grey-500 lg:text-[1.4rem]">
-                      {addon.desc}
-                    </span>
-                  </div>
+                  </label>
                 </div>
-                <span className="text-[1.2rem] text-purple-600 lg:text-[1.4rem]">
-                  {addon.price}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

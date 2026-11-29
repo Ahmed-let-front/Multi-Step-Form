@@ -78,7 +78,7 @@ const SelectPlanStep = ({
                     src={plan.icon}
                     alt=""
                     aria-hidden="true"
-                    className="size-[4rem] shrink-0"
+                    className="size-16 shrink-0"
                   />
                   <div className="flex flex-col">
                     <span className="text-[1.6rem] font-medium text-blue-950">
@@ -118,7 +118,7 @@ const SelectPlanStep = ({
               }}
             />
             <label htmlFor="billing-toggle">
-              <span className="relative cursor-pointer block h-[2.2rem] w-[4rem] rounded-full bg-blue-950">
+              <span className="relative cursor-pointer block h-[2.2rem] w-16 rounded-full bg-blue-950">
                 <span
                   className={`absolute cursor-pointer left-[.4rem] top-[.4rem] size-[1.4rem] rounded-full bg-white ${isMonthly ? 'translate-x-0' : 'translate-x-[1.8rem]'} transition-transform duration-300`}
                 />

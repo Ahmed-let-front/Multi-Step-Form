@@ -117,7 +117,7 @@ const PersonalInfoStep = ({
           <p className="step-text">
             Please provide your name, email address, and phone number.
           </p>
-          <div className="mt-[3.2rem] flex flex-col gap-[2rem]">
+          <div className="mt-[3.2rem] flex flex-col gap-8">
             {fields.map(field => {
               const errorMessage = formError[field.id];
               const errorId = `${field.id}-error`;

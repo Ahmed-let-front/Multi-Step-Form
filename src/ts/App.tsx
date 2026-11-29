@@ -14,7 +14,23 @@ const initialMultiStepFormData: MultiStepFormData = {
     plan: 'Arcade',
     price: 9,
   },
-  addOns: [],
+  addOns: {
+    'online-service': {
+      isChecked: true,
+      name: 'Online service',
+      monthlyPrice: 1,
+    },
+    'larger-storage': {
+      isChecked: false,
+      name: 'Larger storage',
+      monthlyPrice: 2,
+    },
+    'customizable-profile': {
+      isChecked: false,
+      name: 'Customizable profile',
+      monthlyPrice: 2,
+    },
+  },
 };
 
 const App = () => {
@@ -74,8 +90,8 @@ const App = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-blue-100 pb-[8rem] lg:flex lg:items-center lg:justify-center lg:pb-0">
-      <div className="flex flex-col lg:h-[60rem] lg:w-[94rem] lg:flex-row lg:rounded-[1rem] lg:bg-white lg:p-[1.6rem] lg:shadow-2xl">
+    <div className="min-h-dvh bg-blue-100 pb-32 lg:flex lg:items-center lg:justify-center lg:pb-0">
+      <div className="flex flex-col lg:h-240 lg:w-376 lg:flex-row lg:rounded-4 lg:bg-white lg:p-[1.6rem] lg:shadow-2xl">
         <Sidebar activeStep={activeStep} />
         <div className="flex flex-1 flex-col">
           {STEP_COMPONENTS[activeStep]}
