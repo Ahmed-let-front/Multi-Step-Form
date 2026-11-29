@@ -38,14 +38,14 @@ export type AddOnSelection = {
   [K in AddOnId]: {
     name: AddOnName;
     isChecked: boolean;
-    monthlyPrice: number;
+    price: number;
   };
 };
 
 export interface AddOnItem {
   name: AddOnName;
   isChecked: boolean;
-  monthlyPrice: number;
+  price: number;
 }
 
 export interface PlanSelected {
@@ -54,9 +54,14 @@ export interface PlanSelected {
   price: number;
 }
 
+export interface AddOns {
+  total: number;
+  addOnSelection: AddOnSelection;
+}
+
 export interface MultiStepFormData {
   planSelected: PlanSelected;
-  addOns: AddOnSelection;
+  addOns: AddOns;
 }
 
 export interface StepSetterProps {

@@ -15,21 +15,24 @@ const initialMultiStepFormData: MultiStepFormData = {
     price: 9,
   },
   addOns: {
-    'online-service': {
-      isChecked: true,
-      name: 'Online service',
-      monthlyPrice: 1,
+    addOnSelection: {
+      'online-service': {
+        isChecked: true,
+        name: 'Online service',
+        price: 1,
+      },
+      'larger-storage': {
+        isChecked: false,
+        name: 'Larger storage',
+        price: 2,
+      },
+      'customizable-profile': {
+        isChecked: false,
+        name: 'Customizable profile',
+        price: 2,
+      },
     },
-    'larger-storage': {
-      isChecked: false,
-      name: 'Larger storage',
-      monthlyPrice: 2,
-    },
-    'customizable-profile': {
-      isChecked: false,
-      name: 'Customizable profile',
-      monthlyPrice: 2,
-    },
+    total: 1,
   },
 };
 

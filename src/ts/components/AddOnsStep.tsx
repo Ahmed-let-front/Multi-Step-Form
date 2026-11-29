@@ -3,11 +3,13 @@ import iconCheckmark from '/src/assets/images/icon-checkmark.svg';
 import type {
   AddOnId,
   AddOnItem,
+  AddOns,
   AddOnSelection,
   FormStepProps,
 } from '../types';
 import type { SyntheticEvent } from 'react';
 import Footer from './FooterBtns';
+import { useEffect } from 'react';
 
 const addons = [
   {
@@ -41,17 +43,49 @@ const AddOnsStep = ({
     e.preventDefault();
     onChangeActiveStep(activeStep + 1);
   };
+  const billingCycle = personalPayload.planSelected.billingCycle;
+  useEffect(() => {
+    const updatedEntries: [AddOnId, AddOnItem][] = Object.entries(
+      personalPayload.addOns.addOnSelection,
+    ).map(([id, item]) => {
+      const typedId = id as AddOnId;
+      const currBase =
+        addons.find(addon => addon.id === typedId)?.price ?? item.price;
+      const price = isMonthly ? currBase : currBase * 10;
+      return [typedId, { ...item, price }];
+    });
+
+    const newAddOnsSelection = Object.fromEntries(
+      updatedEntries,
+    ) as AddOnSelection;
+
+    const newTotalAddOns = Object.values(newAddOnsSelection)
+      .filter(item => item.isChecked)
+      .reduce((acc, curr) => acc + curr.price, 0);
+
+    onChangePersonalPayLoad({
+      ...personalPayload,
+      addOns: {
+        total: newTotalAddOns,
+        addOnSelection: newAddOnsSelection,
+      },
+    });
+  }, [billingCycle]);
   const handleChangeAddOns = (addOnId: AddOnId) => {
-    const currentItem = personalPayload.addOns[addOnId];
+    const currentItem = personalPayload.addOns.addOnSelection[addOnId];
     if (!currentItem) return;
     const newSelectedAdd: AddOnItem = {
       ...currentItem,
       isChecked: !currentItem.isChecked,
     };
-    const addOns: AddOnSelection = {
-      ...personalPayload.addOns,
+    const addOnSelection: AddOnSelection = {
+      ...personalPayload.addOns.addOnSelection,
       [addOnId]: newSelectedAdd,
     };
+    const total = Object.values(addOnSelection)
+      .filter(item => item.isChecked)
+      .reduce((sum, item) => sum + item.price, 0);
+    const addOns: AddOns = { addOnSelection, total: total };
     onChangePersonalPayLoad({
       ...personalPayload,
       addOns,
@@ -68,7 +102,8 @@ const AddOnsStep = ({
 
           <div className="mt-[3.2rem] flex flex-col gap-[1.2rem]">
             {addons.map(addon => {
-              const isChecked = personalPayload.addOns[addon.id].isChecked;
+              const isChecked =
+                personalPayload.addOns.addOnSelection[addon.id].isChecked;
               return (
                 <div key={addon.id} className="group">
                   <input
