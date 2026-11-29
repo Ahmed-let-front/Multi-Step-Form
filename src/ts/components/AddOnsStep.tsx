@@ -68,6 +68,7 @@ const AddOnsStep = ({
 
           <div className="mt-[3.2rem] flex flex-col gap-[1.2rem]">
             {addons.map(addon => {
+              const isChecked = personalPayload.addOns[addon.id].isChecked;
               return (
                 <div key={addon.id} className="group">
                   <input
@@ -75,19 +76,21 @@ const AddOnsStep = ({
                     name="addons"
                     id={addon.id}
                     value={addon.id}
-                    checked={personalPayload.addOns[addon.id].isChecked}
+                    checked={isChecked}
                     onChange={() => handleChangeAddOns(addon.id)}
                     className="sr-only"
                   />
                   <label className="addon-card " htmlFor={addon.id}>
                     <div className="flex items-center gap-[1.6rem]">
                       <span className="checkbox">
-                        <img
-                          src={iconCheckmark}
-                          alt=""
-                          aria-hidden="true"
-                          className="size-[1.2rem]"
-                        />
+                        {isChecked && (
+                          <img
+                            src={iconCheckmark}
+                            alt=""
+                            aria-hidden="true"
+                            className="size-[1.2rem]"
+                          />
+                        )}
                       </span>
                       <div className="flex flex-col">
                         <span className="text-[1.4rem] font-medium text-blue-950 lg:text-[1.6rem]">
