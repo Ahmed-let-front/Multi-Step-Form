@@ -6,10 +6,10 @@ import SummaryStep from './components/SummaryStep';
 import { useState, type ReactNode } from 'react';
 import ThankYouStep from './components/ThankYouStep';
 import { TOTAL_STEPS } from './config';
-import type { MultiStepFormData } from './types';
+import type { MultiStepFormData, PlanSelected } from './types';
 
 const initialMultiStepFormData: MultiStepFormData = {
-  planSelection: {
+  planSelected: {
     billingCycle: 'Monthly',
     plan: 'Arcade',
     price: 9,
@@ -31,6 +31,14 @@ const App = () => {
     setPersonalPayload(newData);
   };
 
+  const handleUpdatePlanSelected = (newData: PlanSelected) => {
+    const newPlanSelected: MultiStepFormData = {
+      ...personalPayload,
+      planSelected: newData,
+    };
+    setPersonalPayload(newPlanSelected);
+  };
+
   const STEP_COMPONENTS: Record<number, ReactNode> = {
     1: (
       <PersonalInfoStep
@@ -42,8 +50,8 @@ const App = () => {
       <SelectPlanStep
         onChangeActiveStep={handleChangeActiveStep}
         activeStep={activeStep}
-        personalPayload={personalPayload}
-        onChangePersonalPayLoad={handlePersonalPayLoad}
+        planSelected={personalPayload.planSelected}
+        onChangePlanSelected={handleUpdatePlanSelected}
       />
     ),
     3: (

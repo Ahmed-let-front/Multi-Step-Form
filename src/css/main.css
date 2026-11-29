@@ -82,7 +82,7 @@
 
   .plan-card {
     @apply flex items-center gap-[1.6rem] rounded-[.8rem] border border-grey-500/40 p-[1.6rem];
-    @apply lg:flex-col lg:items-start lg:gap-[2.4rem];
+    @apply lg:flex-col lg:items-start lg:gap-[2.4rem] cursor-pointer peer-checked:plan-card-active;
   }
 
   .plan-card-active {
@@ -116,4 +116,8 @@
   .summary-row {
     @apply flex items-center justify-between gap-[1.6rem];
   }
+}
+
+@utility plan-card-active {
+  @apply border-purple-600 bg-blue-50;
 }

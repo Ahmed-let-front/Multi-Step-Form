@@ -1,6 +1,6 @@
 type FieldId = 'name' | 'email' | 'phone';
-type BillingCycle = 'Monthly' | 'Yearly';
-type PlanName = 'Arcade' | 'Advanced' | 'Pro';
+export type BillingCycle = 'Monthly' | 'Yearly';
+export type PlanName = 'Arcade' | 'Advanced' | 'Pro';
 type AddOnId = 'online-service' | 'larger-storage' | 'customizable-profile';
 
 export interface FooterBtnsProps {
@@ -33,12 +33,14 @@ export interface AddOnSelection {
   monthlyPrice: number;
 }
 
+export interface PlanSelected {
+  billingCycle: BillingCycle;
+  plan: PlanName;
+  price: number;
+}
+
 export interface MultiStepFormData {
-  planSelection: {
-    billingCycle: BillingCycle;
-    plan: PlanName;
-    price: number;
-  };
+  planSelected: PlanSelected;
   addOns: AddOnSelection[] | [];
 }
 
@@ -50,4 +52,9 @@ export interface StepSetterProps {
 export interface FormStepProps extends StepSetterProps {
   personalPayload: MultiStepFormData;
   onChangePersonalPayLoad(pram: MultiStepFormData): void;
+}
+
+export interface SelectPlanStepProps extends StepSetterProps {
+  planSelected: PlanSelected;
+  onChangePlanSelected(pram: PlanSelected): void;
 }
