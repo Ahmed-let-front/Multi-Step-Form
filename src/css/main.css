@@ -44,7 +44,7 @@
   }
 
   .step-text {
-    @apply mt-[1.2rem] text-[1.5rem] text-grey-500 lg:text-[1.6rem];
+    @apply mt-[1.2rem] text-[1.5rem] text-gray-500 lg:text-[1.6rem];
   }
 
   .field {
