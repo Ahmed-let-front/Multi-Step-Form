@@ -3,66 +3,119 @@
 ## 1. Business & State Logic Flowchart
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 45, 'rankSpacing': 60}}}%%
-graph TD
-    classDef StateNode fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
-    classDef StepFlow fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
-    classDef DecisionNode fill:#fce4ec,stroke:#880e4f,stroke-width:2px;
-    classDef CalcAction fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px;
+%%{init: {
+  'theme': 'base',
+  'flowchart': {
+    'curve': 'basis',
+    'nodeSpacing': 20,
+    'rankSpacing': 28,
+    'padding': 10,
+    'htmlLabels': true
+  },
+  'themeVariables': {
+    'fontFamily': 'Inter, system-ui, -apple-system, sans-serif',
+    'lineColor': '#64748b'
+  }
+}}%%
+flowchart LR
+    classDef StateNode fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#0c4a6e;
+    classDef AppStepNode fill:#ede9fe,stroke:#5b21b6,stroke-width:2.5px,color:#2e1065;
+    classDef StepFlow fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,color:#713f12;
+    classDef DecisionNode fill:#fce4ec,stroke:#880e4f,stroke-width:2px,color:#831843;
+    classDef CalcAction fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px,color:#14532d;
+    classDef StepBox fill:transparent,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:5 5,color:#334155;
 
-    Start["Init: activeStep=1, personalPayload={...}"]:::StateNode
-    
-    Start --> Step1["Step 1: PersonalInfoStep"]:::StepFlow
-    Step1 --> Validate{{"Valid Info?"}}:::DecisionNode
-    Validate -->|No| Step1
-    Validate -->|Yes| App_UpdateStep["App: activeStep=2"]:::StateNode
-    
-    App_UpdateStep --> Step2["Step 2: SelectPlanStep"]:::StepFlow
-    Step2 --> CalcPlan["Calc: Price = Base * 10 if Yearly"]:::CalcAction
-    CalcPlan --> UpdatePlan["App: Set planSelected"]:::StateNode
-    UpdatePlan --> Step2
-    
-    Step2 -->|Next| App_UpdateStep3["App: activeStep=3"]:::StateNode
-    App_UpdateStep3 --> Step3["Step 3: AddOnsStep"]:::StepFlow
-    Step3 --> Effect{"Effect: billingCycle Changed?"}:::DecisionNode
-    Effect -->|Yes| RecalcAddOns["Recalc Add-ons: price * 10 if Yearly"]:::CalcAction
-    RecalcAddOns --> UpdateAddOns["App: Set personalPayload"]:::StateNode
-    UpdateAddOns --> Step3
-    Step3 -->|Next| App_UpdateStep4["App: activeStep=4"]:::StateNode
-    
-    App_UpdateStep4 --> Step4["Step 4: SummaryStep"]:::StepFlow
-    Step4 --> CalcTotal["Calc: Total = Plan + AddOns"]:::CalcAction
-    CalcTotal --> Step4
-    Step4 -->|Confirm| App_UpdateStep5["App: activeStep=5"]:::StateNode
-    App_UpdateStep5 --> Step5["Step 5: ThankYouStep"]:::StepFlow
-    
-    Step4 -->|Change| App_UpdateStep2["App: activeStep=2"]:::StateNode
-    App_UpdateStep2 --> Step2
+    subgraph BoxStep1 ["Step 1"]
+        direction LR
+        Start(["Init: activeStep = 1<br/>personalPayload = defaults"]):::StateNode
+        Step1(["Step 1: PersonalInfoStep"]):::StepFlow
+        Validate{"Valid Info?"}:::DecisionNode
+        App_UpdateStep{{"App: activeStep = 2"}}:::AppStepNode
+
+        Start --> Step1 --> Validate
+        Validate -->|No| Step1
+        Validate -->|Yes| App_UpdateStep
+    end
+
+    subgraph BoxStep2 ["Step 2"]
+        direction LR
+        Step2(["Step 2: SelectPlanStep"]):::StepFlow
+        CalcPlan(["Calc from basePrice<br/>JSX: × 10 if Yearly"]):::CalcAction
+        UpdatePlan(["App: Set planSelected"]):::StateNode
+        App_UpdateStep3{{"App: activeStep = 3"}}:::AppStepNode
+
+        Step2 --> CalcPlan --> UpdatePlan --> Step2
+        Step2 -->|Next| App_UpdateStep3
+    end
+
+    subgraph BoxStep3 ["Step 3"]
+        direction LR
+        Step3(["Step 3: AddOnsStep"]):::StepFlow
+        Effect{"Effect: billingCycle<br/>Changed?"}:::DecisionNode
+        RecalcAddOns(["Sync from basePrice<br/>JSX: × 10 if Yearly"]):::CalcAction
+        UpdateAddOns(["App: Set personalPayload"]):::StateNode
+        App_UpdateStep4{{"App: activeStep = 4"}}:::AppStepNode
+
+        Step3 --> Effect
+        Effect -->|Yes| RecalcAddOns
+        RecalcAddOns --> UpdateAddOns --> Step3
+        Step3 -->|Next| App_UpdateStep4
+    end
+
+    subgraph BoxStep4 ["Step 4 & Step 5"]
+        direction LR
+        Step4(["Step 4: SummaryStep"]):::StepFlow
+        ReadData(["Read personalPayload:<br/>planSelected + addOns + cycle"]):::StateNode
+        CalcTotal(["Calc: Total = Plan + AddOns"]):::CalcAction
+        App_UpdateStep2{{"App: activeStep = 2"}}:::AppStepNode
+        App_UpdateStep5{{"App: activeStep = 5"}}:::AppStepNode
+        Step5(["Step 5: ThankYouStep"]):::StepFlow
+
+        Step4 --> ReadData --> CalcTotal --> Step4
+        Step4 -->|Change| App_UpdateStep2
+        Step4 -->|Confirm| App_UpdateStep5 --> Step5
+    end
+
+    App_UpdateStep --> Step2
+    App_UpdateStep3 --> Step3
+    App_UpdateStep4 --> Step4
+    App_UpdateStep2 -->|Re-select| Step2
+
+    class BoxStep1,BoxStep2,BoxStep3,BoxStep4 StepBox
 ```
 
 ## 2. Step-by-Step Execution & Data Logic
 
 ### Initialization
+
 - **State**: `activeStep` starts at `1`. `personalPayload` is initialized with default values (`Arcade`, `Monthly`, `9` price, and default add-ons).
 
 ### Step 1: PersonalInfoStep
+
 - **Validation**: `validateName` (min 3 chars), `validateEmail` (regex-like check), `validatePhone` (only `+` and numbers, length 7-15 digits).
 - **Flow**: On `onSubmit`, validation runs. If valid, `onChangeActiveStep(2)` is called.
 
 ### Step 2: SelectPlanStep
+
+### Step 2: SelectPlanStep
+
 - **Logic**:
-  - `billingCycle` toggling calculates the new price: `isMonthly ? base : base * 10`.
-  - `handleChangePlanSelected` updates the plan name and price.
-  - State is lifted via `onChangePlanSelected(newPlanSelected)`.
+  - Uses `basePrice` as the stable reference so toggling `billingCycle` does not mutate base values or cause drift.
+  - Display in JSX multiplies by `10` when `Yearly` is active while keeping underlying values clean across repeated toggles.
+  - `handleChangePlanSelected` updates the plan name and price, lifting state via `onChangePlanSelected(newPlanSelected)`.
 
 ### Step 3: AddOnsStep
+
+### Step 3: AddOnsStep
+
 - **Logic**:
-  - `useEffect` monitors `billingCycle`. If it changes, existing add-on prices are recalculated (`* 10` for `Yearly`).
+  - `useEffect` monitors `billingCycle` and syncs add-on state from `basePrice`, while JSX renders `* 10` for `Yearly` without altering values on repeated toggles.
   - `handleChangeAddOns`: Toggles `isChecked`, then iterates through all add-ons to recalculate `total` price.
   - `personalPayload` is updated via `onChangePersonalPayLoad`.
 
 ### Step 4: SummaryStep
-- **Logic**: 
+
+- **Logic**:
   - Derives `billingLabel` (`Mo` or `Yr`).
   - **Total Formula**: `personalPayload.planSelected.price + personalPayload.addOns.total`.
   - **"Change" Button**: Sets `activeStep` to `2` (imported as `TOTAL_PRICE_START_STEP`), allowing users to re-select plans.

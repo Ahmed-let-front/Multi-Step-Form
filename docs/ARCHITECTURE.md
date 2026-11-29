@@ -1,62 +1,50 @@
-# Architecture and Logic Flowchart
-
-## 1. Component & File Architecture
+# Component & File Architecture
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 50, 'rankSpacing': 65}}}%%
-graph TD
-    App[App.tsx] --> Sidebar[Sidebar.tsx]
-    App --> PIS[PersonalInfoStep.tsx]
-    App --> SPS[SelectPlanStep.tsx]
-    App --> AOS[AddOnsStep.tsx]
-    App --> SS[SummaryStep.tsx]
-    App --> TYS[ThankYouStep.tsx]
-    
-    SPS --> Footer[FooterBtns.tsx]
+%%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 65}}}%%
+flowchart LR
+    subgraph StateManagement ["State Management"]
+        App("App.tsx<br/>Root & Central State")
+    end
+
+    subgraph Components ["UI & Step Components"]
+        Sidebar("Sidebar.tsx")
+        PIS("PersonalInfoStep.tsx")
+        SPS("SelectPlanStep.tsx")
+        AOS("AddOnsStep.tsx")
+        SS("SummaryStep.tsx")
+        TYS("ThankYouStep.tsx")
+        Footer("FooterBtns.tsx")
+    end
+
+    App --> Sidebar
+    App --> PIS
+    App --> SPS
+    App --> AOS
+    App --> SS
+    App --> TYS
+
+    SPS --> Footer
     AOS --> Footer
     SS --> Footer
-    PIS --> Footer
-    
-    subgraph StateManagement [State Management]
-        App
-    end
-    
-    subgraph Components [Components]
-        Sidebar
-        PIS
-        SPS
-        AOS
-        SS
-        TYS
-        Footer
-    end
-```
 
-## 2. State & Business Logic Flowchart
+    classDef rootStyle fill:#eef2ff,stroke:#818cf8,color:#312e81,stroke-width:2px
+    classDef personalStyle fill:#f0fdfa,stroke:#2dd4bf,color:#134e4a,stroke-width:2px
+    classDef planStyle fill:#f5f3ff,stroke:#a78bfa,color:#4c1d95,stroke-width:2px
+    classDef addonsStyle fill:#fff7ed,stroke:#fb923c,color:#7c2d12,stroke-width:2px
+    classDef summaryStyle fill:#ecfeff,stroke:#22d3ee,color:#164e63,stroke-width:2px
+    classDef successStyle fill:#f0fdf4,stroke:#4ade80,color:#14532d,stroke-width:2px
+    classDef uiStyle fill:#fdf4ff,stroke:#e879f9,color:#701a75,stroke-width:2px
+    classDef groupStyle fill:#fafafa,stroke:#d4d4d8,color:#3f3f46,stroke-width:1px
 
-```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 50, 'rankSpacing': 65}}}%%
-graph TD
-    subgraph AppState [Central App State]
-        ActiveStep[activeStep]
-        PersonalPayload[personalPayload]
-    end
+    class App rootStyle
+    class PIS personalStyle
+    class SPS planStyle
+    class AOS addonsStyle
+    class SS summaryStyle
+    class TYS successStyle
+    class Sidebar,Footer uiStyle
+    class StateManagement,Components groupStyle
 
-    App -->|passes| ActiveStep
-    App -->|passes| PersonalPayload
-
-    PIS -->|onChangeActiveStep| App
-    SPS -->|onChangeActiveStep| App
-    SPS -->|onChangePlanSelected| App
-    AOS -->|onChangeActiveStep| App
-    AOS -->|onChangePersonalPayLoad| App
-    SS -->|onChangeActiveStep| App
-    
-    SPS -->|calculates price| SPS
-    AOS -->|calculates price| AOS
-    
-    App -->|updates| PersonalPayload
-    App -->|updates| ActiveStep
-
-    style AppState fill:#f9f,stroke:#333,stroke-width:2px
+    linkStyle default stroke:#94a3b8,stroke-width:2px
 ```

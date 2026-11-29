@@ -6,7 +6,6 @@ export default defineConfig({
   plugins: [tailwindcss(), react()],
   base: '/Multi-Step-Form/',
   build: {
-    sourcemap: false,
     rollupOptions: {
       output: {
         assetFileNames: 'assets/[name]-[hash][extname]',
