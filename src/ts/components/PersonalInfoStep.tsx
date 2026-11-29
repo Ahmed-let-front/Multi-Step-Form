@@ -157,7 +157,7 @@ const PersonalInfoStep = ({
           </div>
         </div>
       </div>
-      <footer className="step-footer justify-end">
+      <footer className="step-footer justify-end items-start">
         <button type="submit" className="btn-primary">
           Next Step
         </button>
