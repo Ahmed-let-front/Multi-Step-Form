@@ -28,7 +28,7 @@
 
 @layer base {
   html {
-    font-size: 62.5%;
+    font-size: clamp(50%, 62.5%, 100%);
   }
 }
 
