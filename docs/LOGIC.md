@@ -7,17 +7,18 @@
   'theme': 'base',
   'flowchart': {
     'curve': 'basis',
-    'nodeSpacing': 20,
-    'rankSpacing': 28,
-    'padding': 10,
+    'nodeSpacing': 70,
+    'rankSpacing': 80,
+    'padding': 30,
     'htmlLabels': true
   },
   'themeVariables': {
+    'fontSize': '30px',
     'fontFamily': 'Inter, system-ui, -apple-system, sans-serif',
     'lineColor': '#64748b'
   }
 }}%%
-flowchart LR
+flowchart TB
     classDef StateNode fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#0c4a6e;
     classDef AppStepNode fill:#ede9fe,stroke:#5b21b6,stroke-width:2.5px,color:#2e1065;
     classDef StepFlow fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,color:#713f12;
@@ -26,7 +27,7 @@ flowchart LR
     classDef StepBox fill:transparent,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:5 5,color:#334155;
 
     subgraph BoxStep1 ["Step 1"]
-        direction LR
+        direction TB
         Start(["Init: activeStep = 1<br/>personalPayload = defaults"]):::StateNode
         Step1(["Step 1: PersonalInfoStep"]):::StepFlow
         Validate{"Valid Info?"}:::DecisionNode
@@ -38,7 +39,7 @@ flowchart LR
     end
 
     subgraph BoxStep2 ["Step 2"]
-        direction LR
+        direction TB
         Step2(["Step 2: SelectPlanStep"]):::StepFlow
         CalcPlan(["Calc from basePrice<br/>JSX: × 10 if Yearly"]):::CalcAction
         UpdatePlan(["App: Set planSelected"]):::StateNode
@@ -49,7 +50,7 @@ flowchart LR
     end
 
     subgraph BoxStep3 ["Step 3"]
-        direction LR
+        direction TB
         Step3(["Step 3: AddOnsStep"]):::StepFlow
         Effect{"Effect: billingCycle<br/>Changed?"}:::DecisionNode
         RecalcAddOns(["Sync from basePrice<br/>JSX: × 10 if Yearly"]):::CalcAction
@@ -62,8 +63,8 @@ flowchart LR
         Step3 -->|Next| App_UpdateStep4
     end
 
-    subgraph BoxStep4 ["Step 4 & Step 5"]
-        direction LR
+    subgraph BoxStep4 ["Step 4 and Step 5"]
+        direction TB
         Step4(["Step 4: SummaryStep"]):::StepFlow
         ReadData(["Read personalPayload:<br/>planSelected + addOns + cycle"]):::StateNode
         CalcTotal(["Calc: Total = Plan + AddOns"]):::CalcAction
@@ -92,10 +93,8 @@ flowchart LR
 
 ### Step 1: PersonalInfoStep
 
-- **Validation**: `validateName` (min 3 chars), `validateEmail` (regex-like check), `validatePhone` (only `+` and numbers, length 7-15 digits).
-- **Flow**: On `onSubmit`, validation runs. If valid, `onChangeActiveStep(2)` is called.
-
-### Step 2: SelectPlanStep
+- **Validation**: `validateName` (min 3 chars after trimming), `validateEmail` (manual checks: not empty, no spaces, a single `@`, valid domain), `validatePhone` (only `+`, spaces and numbers, length 7-15 digits).
+- **Flow**: On `onSubmit`, all validators run and every error is shown at once. If all pass, `onChangeActiveStep(2)` is called.
 
 ### Step 2: SelectPlanStep
 
@@ -103,8 +102,6 @@ flowchart LR
   - Uses `basePrice` as the stable reference so toggling `billingCycle` does not mutate base values or cause drift.
   - Display in JSX multiplies by `10` when `Yearly` is active while keeping underlying values clean across repeated toggles.
   - `handleChangePlanSelected` updates the plan name and price, lifting state via `onChangePlanSelected(newPlanSelected)`.
-
-### Step 3: AddOnsStep
 
 ### Step 3: AddOnsStep
 
@@ -120,3 +117,7 @@ flowchart LR
   - **Total Formula**: `personalPayload.planSelected.price + personalPayload.addOns.total`.
   - **"Change" Button**: Sets `activeStep` to `2` (imported as `TOTAL_PRICE_START_STEP`), allowing users to re-select plans.
   - **Confirm**: Sets `activeStep` to `5`, rendering `ThankYouStep`.
+
+### Step 5: ThankYouStep
+
+- **Logic**: Final screen shown after confirming. It only displays a confirmation message and has no navigation controls.
